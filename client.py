@@ -1,7 +1,8 @@
 import asyncio
 import os
+import sys
 from langchain_mcp_adapters.client import MultiServerMCPClient
-from langgraph.prebuilt import create_react_agent
+from langchain.agents import create_agent
 from langchain_groq import ChatGroq
 from dotenv import load_dotenv
 load_dotenv()
@@ -15,10 +16,9 @@ async def main():
         
         {
             "calculator":{
-                "command":"python",
-                 "args":["calculator.py"],
-                  "transport":"stdio"
-                 
+                "command": sys.executable,
+                "args":["calculator.py"],
+                "transport":"stdio"
                 },
             
             
@@ -33,9 +33,9 @@ async def main():
     )
     tools = await client.get_tools()
     
-    model = ChatGroq(model="deepseek-r1-distill-llama-70b")
+    model = ChatGroq(model="qwen/qwen3-32b")
     
-    agent = create_react_agent(model, tools)
+    agent = create_agent(model, tools)
     
     response = await agent.ainvoke(
         {"messages": [{"role": "user", "content": "what's (3 + 5) x 12?"}]}
